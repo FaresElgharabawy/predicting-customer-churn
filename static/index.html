@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Retention Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2e;
+      --surface-2: #18223a;
+      --surface-input: #0e1526;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 16px;
+      --shadow: 0 18px 42px rgba(2, 6, 23, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(99, 102, 241, 0.22), transparent 65%),
+        radial-gradient(760px 380px at 88% -8%, rgba(56, 189, 248, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 56px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 22px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 9px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(79, 70, 229, 0.92));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.32);
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout & Cards */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(24, 34, 58, 0.72), rgba(18, 26, 46, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Presets */
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: var(--surface-input);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: #fff;
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-high { background: var(--red); }
+    .dot-med { background: var(--amber); }
+    .dot-low { background: var(--green); }
+
+    /* Form sections */
+    .form-section {
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section:first-of-type {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--surface-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    /* Buttons */
+    .primary-btn {
+      margin-top: 20px;
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.3);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary-btn:active { transform: translateY(0); }
+
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--accent);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-accent:hover { filter: brightness(1.08); }
+
+    /* Result Panel & Circular Gauge */
+    .result-card {
+      position: sticky;
+      top: 22px;
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 18px;
+    }
+
+    .gauge {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: grid;
+      place-items: center;
+    }
+
+    .gauge svg {
+      width: 190px;
+      height: 190px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.14);
+      stroke-width: 14;
+    }
+
+    .gauge-progress {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .prob-value {
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .prob-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .risk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .risk-Low {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .risk-Medium {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .risk-High {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .pred-text {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Recommendations */
+    .recs {
+      margin-top: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .recs h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-2);
+      margin-bottom: 12px;
+    }
+
+    .recs ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .recs li {
+      position: relative;
+      padding: 10px 12px 10px 34px;
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+
+    .recs li::before {
+      content: "→";
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    /* Batch Tab */
+    .dropzone {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      background: var(--surface-input);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .dropzone-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dropzone-info strong { font-size: 0.94rem; }
+    .dropzone-info span { font-size: 0.82rem; color: var(--muted); }
+
+    .upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="file"] {
+      color: var(--muted);
+      font-size: 0.85rem;
+      max-width: 250px;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 12px;
+      margin-right: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      border-color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 8px 0 22px;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .kpi .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .kpi .val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .table-header h3 { font-size: 0.98rem; font-weight: 700; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(99, 102, 241, 0.06); }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      background: rgba(24, 34, 58, 0.75);
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.86rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Customer Retention</h1>
+          <p>Predict churn risk and protect recurring revenue</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="single">Single Customer</button>
+        <button class="tab-btn" type="button" data-tab="batch">Batch CSV Analysis</button>
+      </nav>
+    </header>
+
+    <!-- Tab 1: Single Customer -->
+    <section id="tab-single" class="tab-panel active">
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-header">
+            <h2>Customer Details</h2>
+            <div class="presets">
+              <button class="preset-btn" type="button" onclick="applyPreset('high')">
+                <span class="dot dot-high"></span> High-Risk New
+              </button>
+              <button class="preset-btn" type="button" onclick="applyPreset('medium')">
+                <span class="dot dot-med"></span> Medium-Risk
+              </button>
+              <button class="preset-btn" type="button" onclick="applyPreset('low')">
+                <span class="dot dot-low"></span> Loyal Customer
+              </button>
+            </div>
+          </div>
+
+          <form id="single-form">
+            <div class="form-section">
+              <div class="section-label">Contract & Billing</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="f-contract">Contract</label>
+                  <select id="f-contract" name="Contract">
+                    <option>Month-to-month</option>
+                    <option>One year</option>
+                    <option>Two year</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-tenure">Tenure (months)</label>
+                  <input id="f-tenure" name="tenure" type="number" min="0" max="72" value="3" required />
+                </div>
+                <div class="field">
+                  <label for="f-monthly">Monthly Charges ($)</label>
+                  <input id="f-monthly" name="MonthlyCharges" type="number" step="0.01" min="0" value="95" required />
+                </div>
+                <div class="field">
+                  <label for="f-total">Total Charges ($)</label>
+                  <input id="f-total" name="TotalCharges" type="number" step="0.01" min="0" value="285" required />
+                </div>
+                <div class="field">
+                  <label for="f-payment">Payment Method</label>
+                  <select id="f-payment" name="PaymentMethod">
+                    <option>Electronic check</option>
+                    <option>Mailed check</option>
+                    <option>Bank transfer (automatic)</option>
+                    <option>Credit card (automatic)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-paperless">Paperless Billing</label>
+                  <select id="f-paperless" name="PaperlessBilling">
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="section-label">Subscribed Services</div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="f-internet">Internet Service</label>
+                  <select id="f-internet" name="InternetService">
+                    <option>Fiber optic</option>
+                    <option>DSL</option>
+                    <option>No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-security">Online Security</label>
+                  <select id="f-security" name="OnlineSecurity">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-tech">Tech Support</label>
+                  <select id="f-tech" name="TechSupport">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-backup">Online Backup</label>
+                  <select id="f-backup" name="OnlineBackup">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-device">Device Protection</label>
+                  <select id="f-device" name="DeviceProtection">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-phone">Phone Service</label>
+                  <select id="f-phone" name="PhoneService">
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-lines">Multiple Lines</label>
+                  <select id="f-lines" name="MultipleLines">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No phone service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-tv">Streaming TV</label>
+                  <select id="f-tv" name="StreamingTV">
+                    <option>Yes</option>
+                    <option>No</option>
+                    <option>No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-movies">Streaming Movies</label>
+                  <select id="f-movies" name="StreamingMovies">
+                    <option>Yes</option>
+                    <option>No</option>
+                    <option>No internet service</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="section-label">Customer Profile</div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="f-gender">Gender</label>
+                  <select id="f-gender" name="gender">
+                    <option>Female</option>
+                    <option>Male</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-senior">Senior Citizen</label>
+                  <select id="f-senior" name="SeniorCitizen">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-partner">Partner</label>
+                  <select id="f-partner" name="Partner">
+                    <option>No</option>
+                    <option>Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-dependents">Dependents</label>
+                  <select id="f-dependents" name="Dependents">
+                    <option>No</option>
+                    <option>Yes</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button class="primary-btn" type="submit">Analyze Churn Risk</button>
+          </form>
+        </div>
+
+        <div class="card result-card">
+          <div class="card-header">
+            <h2>Risk Assessment</h2>
+          </div>
+
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg viewBox="0 0 180 180">
+                <circle class="gauge-bg" cx="90" cy="90" r="76"></circle>
+                <circle
+                  id="gauge-arc"
+                  class="gauge-progress"
+                  cx="90"
+                  cy="90"
+                  r="76"
+                  stroke-dasharray="477.52"
+                  stroke-dashoffset="477.52"
+                ></circle>
+              </svg>
+              <div class="gauge-center">
+                <div id="prob-val" class="prob-value num">--%</div>
+                <div class="prob-sub">Churn Risk</div>
+              </div>
+            </div>
+
+            <div class="status-row">
+              <span id="risk-badge" class="risk-pill risk-Low">Analyzing...</span>
+              <span id="pred-label" class="pred-text">Status: —</span>
+            </div>
+          </div>
+
+          <div class="recs">
+            <h3>Recommended Retention Actions</h3>
+            <ul id="recs-list">
+              <li>Select a preset or enter customer details to see tailored actions.</li>
+            </ul>
+          </div>
+          <div id="single-error" class="error-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Batch CSV -->
+    <section id="tab-batch" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Batch Customer Analysis</h2>
+          <button class="secondary-btn" id="download-btn" type="button" style="display:none;" onclick="downloadReport()">
+            Download Report (CSV)
+          </button>
+        </div>
+
+        <div class="dropzone">
+          <div class="dropzone-info">
+            <strong>Upload Customer CSV</strong>
+            <span>Score every account at once, quantify revenue at risk, and prioritize outreach.</span>
+          </div>
+          <div class="upload-actions">
+            <input type="file" id="csv-file" accept=".csv" />
+            <button class="secondary-btn btn-accent" type="button" onclick="analyzeCSV()">Analyze File</button>
+          </div>
+        </div>
+
+        <div id="batch-error" class="error-msg"></div>
+
+        <div id="batch-results" style="display:none;">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">Total Customers</div>
+              <div class="val num" id="kpi-total">0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">High-Risk Customers</div>
+              <div class="val num" id="kpi-high" style="color: #f87171;">0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Avg. Churn Risk</div>
+              <div class="val num" id="kpi-avg" style="color: #fbbf24;">0%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Monthly Revenue at Risk</div>
+              <div class="val num" id="kpi-rev" style="color: var(--accent-2);">$0</div>
+            </div>
+          </div>
+
+          <div class="table-header">
+            <h3>Top 15 Highest-Risk Customers</h3>
+            <span class="muted">Sorted by churn probability descending</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer ID</th>
+                  <th>Contract</th>
+                  <th>Tenure (mo)</th>
+                  <th>Monthly ($)</th>
+                  <th>Churn Prob</th>
+                  <th>Risk Level</th>
+                </tr>
+              </thead>
+              <tbody id="top-customers-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 76;
+    let latestReportCsv = "";
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const PRESETS = {
+      high: {
+        gender: "Female", SeniorCitizen: "1", Partner: "No", Dependents: "No",
+        tenure: 3, PhoneService: "Yes", MultipleLines: "No", InternetService: "Fiber optic",
+        OnlineSecurity: "No", OnlineBackup: "No", DeviceProtection: "No", TechSupport: "No",
+        StreamingTV: "Yes", StreamingMovies: "Yes", Contract: "Month-to-month",
+        PaperlessBilling: "Yes", PaymentMethod: "Electronic check", MonthlyCharges: 95, TotalCharges: 285
+      },
+      medium: {
+        gender: "Male", SeniorCitizen: "0", Partner: "Yes", Dependents: "No",
+        tenure: 18, PhoneService: "Yes", MultipleLines: "No", InternetService: "Fiber optic",
+        OnlineSecurity: "Yes", OnlineBackup: "No", DeviceProtection: "No", TechSupport: "No",
+        StreamingTV: "No", StreamingMovies: "No", Contract: "Month-to-month",
+        PaperlessBilling: "Yes", PaymentMethod: "Mailed check", MonthlyCharges: 76, TotalCharges: 1368
+      },
+      low: {
+        gender: "Male", SeniorCitizen: "0", Partner: "Yes", Dependents: "Yes",
+        tenure: 60, PhoneService: "Yes", MultipleLines: "Yes", InternetService: "DSL",
+        OnlineSecurity: "Yes", OnlineBackup: "Yes", DeviceProtection: "Yes", TechSupport: "Yes",
+        StreamingTV: "No", StreamingMovies: "No", Contract: "Two year",
+        PaperlessBilling: "No", PaymentMethod: "Bank transfer (automatic)", MonthlyCharges: 55, TotalCharges: 3300
+      }
+    };
+
+    function applyPreset(key) {
+      const form = document.getElementById("single-form");
+      const data = PRESETS[key];
+      Object.entries(data).forEach(([k, v]) => {
+        if (form.elements[k]) form.elements[k].value = v;
+      });
+      runSinglePrediction();
+    }
+
+    function readFormPayload() {
+      const form = document.getElementById("single-form");
+      const payload = {};
+      new FormData(form).forEach((val, key) => {
+        if (key === "tenure" || key === "SeniorCitizen") {
+          payload[key] = parseInt(val, 10) || 0;
+        } else if (key === "MonthlyCharges" || key === "TotalCharges") {
+          payload[key] = parseFloat(val) || 0;
+        } else {
+          payload[key] = val;
+        }
+      });
+      return payload;
+    }
+
+    async function runSinglePrediction() {
+      const errEl = document.getElementById("single-error");
+      errEl.textContent = "";
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(readFormPayload())
+        });
+        if (!res.ok) throw new Error("Prediction request failed. Please verify inputs and try again.");
+        const data = await res.json();
+
+        const pct = Math.min(100, Math.max(0, data.probability_pct));
+        document.getElementById("prob-val").textContent = pct.toFixed(1) + "%";
+
+        const statusText = data.probability >= 0.5 ? "Likely to Churn" : "Likely to Stay";
+        document.getElementById("pred-label").textContent = statusText;
+
+        const badge = document.getElementById("risk-badge");
+        badge.textContent = data.risk + " Risk";
+        badge.className = "risk-pill risk-" + data.risk;
+
+        const arc = document.getElementById("gauge-arc");
+        const offset = GAUGE_CIRCUMFERENCE * (1 - pct / 100);
+        arc.style.strokeDashoffset = offset.toFixed(2);
+        arc.style.stroke =
+          data.risk === "High" ? "var(--red)" :
+          data.risk === "Medium" ? "var(--amber)" : "var(--green)";
+
+        const list = document.getElementById("recs-list");
+        list.innerHTML = "";
+        data.recommendations.forEach((rec) => {
+          const li = document.createElement("li");
+          li.textContent = rec;
+          list.appendChild(li);
+        });
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    }
+
+    document.getElementById("single-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSinglePrediction();
+    });
+
+    function analyzeCSV() {
+      const errEl = document.getElementById("batch-error");
+      errEl.textContent = "";
+      const input = document.getElementById("csv-file");
+      if (!input.files || !input.files[0]) {
+        errEl.textContent = "Please select a CSV file first.";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch("/api/predict-batch", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ csv_text: reader.result })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Failed to analyze the CSV file.");
+
+          latestReportCsv = data.report_csv;
+          document.getElementById("kpi-total").textContent = data.total_customers.toLocaleString();
+          document.getElementById("kpi-high").textContent = data.high_risk_count.toLocaleString();
+          document.getElementById("kpi-avg").textContent = data.avg_churn_prob_pct.toFixed(1) + "%";
+          document.getElementById("kpi-rev").textContent = "$" + data.monthly_revenue_at_risk.toLocaleString(undefined, { maximumFractionDigits: 0 });
+
+          const tbody = document.getElementById("top-customers-body");
+          tbody.innerHTML = "";
+          data.top_risk_customers.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="num"><strong>${row.customerID}</strong></td>
+              <td>${row.Contract}</td>
+              <td class="num">${row.tenure}</td>
+              <td class="num">$${Number(row.MonthlyCharges).toFixed(2)}</td>
+              <td class="num"><strong>${Number(row.churn_prob_pct).toFixed(1)}%</strong></td>
+              <td><span class="risk-pill risk-${row.risk}">${row.risk}</span></td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          document.getElementById("batch-results").style.display = "block";
+          document.getElementById("download-btn").style.display = "inline-block";
+        } catch (err) {
+          errEl.textContent = err.message;
+        }
+      };
+      reader.readAsText(input.files[0]);
+    }
+
+    function downloadReport() {
+      if (!latestReportCsv) return;
+      const blob = new Blob([latestReportCsv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "churn_report.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Run an initial prediction so the dashboard displays a live gauge on load
+    runSinglePrediction();
+  </script>
+</body>
+</html>
