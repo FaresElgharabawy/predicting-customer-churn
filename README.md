@@ -8,7 +8,6 @@ This is a practical, simple project for the **Neural Networks** course. It uses 
 
 ```text
 Neural Network Project/
-├── generate_data.py       # Generate customer data similar to the Kaggle Telco Churn dataset
 ├── preprocessing.py       # Clean data, apply One-Hot Encoding and Scaling, and split into train/validation/test sets
 ├── model.py               # Pure MLP models (Perceptron Baseline + ChurnMLP)
 ├── train.py               # Train, compare 5 experiments, and save the model and plots
@@ -74,4 +73,4 @@ The project uses the original **Kaggle Telco Customer Churn** dataset directly:
 `data/WA_Fn-UseC_-Telco-Customer-Churn.csv` (`7,043` customers, with missing values in `TotalCharges` handled and categorical columns converted using One-Hot Encoding).
 Source: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
 
-If the CSV is missing, `train.py` stops with a clear error instead of generating synthetic data. You can still run `generate_data.py` manually to create a synthetic dataset.
+If the CSV is missing, `train.py` stops with a clear error.
