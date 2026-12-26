@@ -1,26 +1,26 @@
 # Customer Churn Prediction (Pure MLP)
 
-مشروع عملي وبسيط لمادة **Neural Networks** يعتمد بالكامل على **MLP فقط** (Multilayer Perceptron) باستخدام **PyTorch** لتوقع احتمالية ترك عميل لشركة اتصالات (Customer Churn Prediction).
+This is a practical, simple project for the **Neural Networks** course. It uses only an **MLP** (Multilayer Perceptron) with **PyTorch** to predict the likelihood of a customer leaving a telecommunications company (customer churn prediction).
 
 ---
 
-## هيكل المشروع (Project Structure)
+## Project Structure
 
 ```text
 Neural Network Project/
-├── generate_data.py       # توليد بيانات عملاء مشابهة لـ Kaggle Telco Churn
-├── preprocessing.py       # تنظيف البيانات، One-Hot Encoding، Scaling، وتقسيم Train/Val/Test
-├── model.py               # نماذج MLP صافية (Perceptron Baseline + ChurnMLP)
-├── train.py               # التدريب، المقارنة بين 5 تجارب، حفظ الموديل والرسومات
-├── predict.py             # تجربة التوقع على عميل جديد (--demo أو تفاعلي)
-├── app.py                 # تطبيق ويب عملي (FastAPI) للتوقع الفردي والـ Batch CSV
-├── run.bat                # ملف تشغيل سريع بضغطة واحدة (يفتح المتصفح تلقائيًا)
+├── generate_data.py       # Generate customer data similar to the Kaggle Telco Churn dataset
+├── preprocessing.py       # Clean data, apply One-Hot Encoding and Scaling, and split into train/validation/test sets
+├── model.py               # Pure MLP models (Perceptron Baseline + ChurnMLP)
+├── train.py               # Train, compare 5 experiments, and save the model and plots
+├── predict.py             # Try predictions on a new customer (--demo or interactive)
+├── app.py                 # Practical web app (FastAPI) for individual predictions and batch CSV
+├── run.bat                # One-click launcher (opens the browser automatically)
 ├── static/
-│   └── index.html         # واجهة الداشبورد (تحليل عميل، رفع CSV، نتائج الـ MLP)
+│   └── index.html         # Dashboard interface (customer analysis, CSV upload, and MLP results)
 ├── data/
-│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv  # بيانات Kaggle الحقيقية (7,043 عميل)
+│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv  # Kaggle Telco Customer Churn dataset (7,043 customer records)
 ├── artifacts/
-│   └── churn_mlp.pt       # الموديل المدرب وإعدادات الـ Preprocessing
+│   └── churn_mlp.pt       # Trained model and preprocessing settings
 └── results/
     ├── training_curves.png
     ├── confusion_matrix_roc.png
@@ -29,49 +29,49 @@ Neural Network Project/
 
 ---
 
-## ربط المشروع بالمنهج (Syllabus Mapping)
+## Project Syllabus Mapping
 
-| الملف / الجزء | الشابتر في المنهج |
+| File / Component | Syllabus Chapter |
 |---|---|
-| `Perceptron` في `model.py` | Ch 2: The Perceptron |
+| `Perceptron` in `model.py` | Ch 2: The Perceptron |
 | `ChurnMLP` (Linear + BatchNorm + ReLU + Dropout) | Ch 5 & 14: MLP & Sequential Models |
 | `BCEWithLogitsLoss(pos_weight=...)` | Ch 6: Loss Functions & Imbalanced Data |
-| `loss.backward()` و `optimizer.step()` | Ch 7: Backpropagation |
-| مقارنة `SGD` vs `SGD + Momentum` vs `Adam` | Ch 8: Advanced Optimization |
+| `loss.backward()` and `optimizer.step()` | Ch 7: Backpropagation |
+| Compare `SGD` vs `SGD + Momentum` vs `Adam` | Ch 8: Advanced Optimization |
 | `Dropout` + `L2 (weight_decay)` + `Early Stopping` | Ch 9: Regularization Techniques |
 | Median imputation + One-Hot + `StandardScaler` + He/Xavier Init | Ch 10: Data Prep, Init & Normalization |
 | Accuracy, Precision, Recall, F1, ROC-AUC, Confusion Matrix | Ch 12: Model Evaluation |
 | Params count + Train time + Inference ms/sample | Ch 13: Efficiency Considerations |
-| Ensemble من 3 شبكات MLP بـ seeds مختلفة | Ch 15: Ensemble Modeling |
-| بيانات جدولية (Tabular Data) حقيقية | Ch 16: Structured Data Applications |
+| Ensemble of 3 MLP networks with different seeds | Ch 15: Ensemble Modeling |
+| Real tabular data (Tabular Data) | Ch 16: Structured Data Applications |
 
 ---
 
-## طريقة التشغيل (How to Run)
+## How to Run
 
-استخدم Python 3.12 (المثبت عليه PyTorch والمكتبات المطلوبة):
+Use Python 3.12 (with PyTorch and the required libraries installed):
 
 ```powershell
-# 1. تدريب الموديلات ومقارنة النتائج وحفظ الرسومات
+# 1. Train the models, compare the results, and save the plots
 & "C:\Users\fares\AppData\Local\Programs\Python\Python312\python.exe" train.py
 
-# 2. تجربة التوقع السريعة على عميلين (واحد خطورته عالية وواحد مستمر)
+# 2. Quickly try predictions for two customers (one high-risk and one who stays)
 & "C:\Users\fares\AppData\Local\Programs\Python\Python312\python.exe" predict.py --demo
 
-# 3. إدخال بيانات عميل بنفسك من التيرمينال
+# 3. Enter your own customer data in the terminal
 & "C:\Users\fares\AppData\Local\Programs\Python\Python312\python.exe" predict.py
 
-# 4. تشغيل تطبيق الويب (Dashboard) وفتحه على http://127.0.0.1:8000
-# يمكنك الضغط مرتين على run.bat أو تشغيل الأمر التالي:
+# 4. Run the web app (dashboard) and open it at http://127.0.0.1:8000
+# You can double-click run.bat or run the following command:
 & "C:\Users\fares\AppData\Local\Programs\Python\Python312\python.exe" app.py
 ```
 
 ---
 
-## البيانات المستخدمة (Dataset)
+## Dataset
 
-المشروع شغال مباشرة على الداتا الحقيقية **Kaggle Telco Customer Churn** الموجودة في:
-`data/WA_Fn-UseC_-Telco-Customer-Churn.csv` (`7,043` عميل، مع معالجة القيم المفقودة في `TotalCharges` وتحويل الأعمدة الفئوية باستخدام One-Hot Encoding).
-المصدر: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
+The project uses the original **Kaggle Telco Customer Churn** dataset directly:
+`data/WA_Fn-UseC_-Telco-Customer-Churn.csv` (`7,043` customers, with missing values in `TotalCharges` handled and categorical columns converted using One-Hot Encoding).
+Source: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
 
-*(لو الملف مش موجود، `train.py` بيولّد تلقائيًا نسخة بديلة من خلال `generate_data.py`.)*
+If the CSV is missing, `train.py` stops with a clear error instead of generating synthetic data. You can still run `generate_data.py` manually to create a synthetic dataset.

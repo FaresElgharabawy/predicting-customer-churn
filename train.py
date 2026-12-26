@@ -23,7 +23,6 @@ from sklearn.metrics import (
 )
 from torch.utils.data import DataLoader, TensorDataset
 
-from generate_data import generate_churn_dataset
 from model import ChurnMLP, Perceptron, count_parameters
 from preprocessing import load_and_preprocess
 
@@ -239,11 +238,11 @@ def save_plots(
 
 def main() -> None:
     data_path = Path("data/WA_Fn-UseC_-Telco-Customer-Churn.csv")
-    if not data_path.exists():
-        data_path = Path("data/customer_churn.csv")
-        if not data_path.exists():
-            print("Dataset not found. Generating synthetic Telco Customer Churn data...")
-            generate_churn_dataset(str(data_path))
+    if not data_path.is_file():
+        raise FileNotFoundError(
+            f"Required dataset not found: {data_path}. "
+            "Add the Kaggle Telco Customer Churn CSV before running training."
+        )
 
     print(f"Using dataset: {data_path}")
     data = load_and_preprocess(str(data_path), seed=42)
