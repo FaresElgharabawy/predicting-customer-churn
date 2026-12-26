@@ -72,5 +72,6 @@ Neural Network Project/
 
 المشروع شغال مباشرة على الداتا الحقيقية **Kaggle Telco Customer Churn** الموجودة في:
 `data/WA_Fn-UseC_-Telco-Customer-Churn.csv` (`7,043` عميل، مع معالجة القيم المفقودة في `TotalCharges` وتحويل الأعمدة الفئوية باستخدام One-Hot Encoding).
+المصدر: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
 
 *(لو الملف مش موجود، `train.py` بيولّد تلقائيًا نسخة بديلة من خلال `generate_data.py`.)*
